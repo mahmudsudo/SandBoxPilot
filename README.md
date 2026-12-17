@@ -2,11 +2,11 @@
 
 **Give every AI agent its own secure machine.**
 
-SandboxPilot combines OpenUI Lang task-specific interfaces, Microsandbox hardware-isolated execution, and Monid's discover → inspect → approve → run tool network.
+SandboxPilot combines task-specific OpenUI interfaces, Microsandbox microVM execution, and Monid's discover → inspect → approve → run tool network.
 
 ## Local setup
 
-Node.js 22+:
+Requirements: Node.js 22+.
 
 ```bash
 npm install
@@ -14,39 +14,49 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set `THESYS_API_KEY` to enable generated interfaces and `MONID_API_KEY` to enable Monid discovery.
+Configure `THESYS_API_KEY` for generated interfaces and `MONID_API_KEY` for Monid. The dashboard's worker token is sent only to same-origin API routes; keep all provider credentials server-side.
 
-## Microsandbox worker
+## Deploy on Render
 
-The persistent sandbox API keeps sandbox handles in worker-process memory. Run it as a dedicated long-lived Node.js worker on a supported virtualization host, not as a serverless function.
+The repository includes a Render Blueprint (`render.yaml`). In Render, choose **New → Blueprint**, connect `mahmudsudo/SandBoxPilot`, and select `main`.
 
-Set:
+The Blueprint creates a paid, always-on Node web service. Add these secrets when Render prompts for them:
 
-```dotenv
-ENABLE_SANDBOX_EXECUTION=true
-SANDBOXPILOT_WORKER_TOKEN=<long-random-secret>
-```
+- `SANDBOXPILOT_WORKER_TOKEN`: generate a long random secret (for example, `openssl rand -hex 32`).
+- `THESYS_API_KEY`: required for OpenUI generation.
+- `MSB_API_KEY`: Microsandbox Cloud API key, required for remote VM execution.
+- `MONID_API_KEY`: optional; required only for Monid discovery and tool calls.
 
-Enter the worker token in the dashboard to generate OpenUI responses, discover/inspect/run Monid endpoints, and create, execute in, and stop sandboxes. The token is held in page memory and sent only to same-origin API routes. Server routes validate it with a constant-time comparison. Rotate it if exposed.
+The Blueprint sets `MSB_BACKEND=remote` and leaves `ENABLE_SANDBOX_EXECUTION=false` as a safe default. After adding a valid Microsandbox Cloud key, set `ENABLE_SANDBOX_EXECUTION=true` in the Render service environment and redeploy. Keep the worker token private; enter it in the dashboard when using the app.
 
-**Important:** this starter is a single-workspace buildathon deployment. Before public multi-user deployment, add user identity, per-user sandbox ownership, durable session metadata, quotas, concurrency limits, default-deny network egress, rate limits, output retention, and audit logs. Process-local sessions disappear on worker restart.
+Microsandbox's local Linux runtime requires KVM. Render documents Docker and long-running web services, but does not document KVM device passthrough. This deployment therefore uses Microsandbox Cloud's remote backend rather than attempting to launch local microVMs inside Render. The SDK uses the same sandbox API with `MSB_BACKEND=remote` and `MSB_API_KEY`.
+
+Use a paid Render instance: free web services spin down when idle. The application keeps active sandbox handles in process memory, so use one Render instance (no horizontal scaling) for this buildathon deployment. A process restart loses the app's in-memory session index; stop or recreate sessions after a restart.
+
+## Runtime and security notes
+
+- Sandbox execution is disabled by default. Enable it only after configuring Microsandbox Cloud.
+- OpenUI output is presentation, never executable backend code.
+- Monid paid runs require an explicit approval step and the server rechecks the inspected price before invocation.
+- This is a single-workspace buildathon deployment, not a multi-tenant production control plane. Before public multi-user use, add user identity, per-user sandbox ownership, durable session metadata, quotas, concurrency limits, default-deny egress policy, rate limits, output retention, and audit logs.
+- Never commit `.env.local`, API keys, or worker tokens.
 
 ## API
 
-- `POST /api/generate`: streams OpenUI Lang through the Thesys Gateway; workspace token required.
-- `POST /api/monid`: discover, inspect, and run Monid endpoints. Paid runs require explicit UI confirmation; asynchronous runs can be polled via `GET /api/monid/runs/:runId`.
-- `GET|POST /api/sandboxes`: list/create worker-local sandboxes; requires worker bearer token.
-- `POST /api/sandboxes/:id/exec`: run Python or Node with a 30-second timeout; requires worker bearer token.
+- `POST /api/generate`: streams OpenUI Lang responses through the Thesys-compatible chat-completions API.
+- `POST /api/monid`: discover, inspect, and run Monid endpoints.
+- `GET /api/monid/runs/:runId`: poll asynchronous Monid runs.
+- `GET|POST /api/sandboxes`: list/create sandbox sessions.
+- `POST /api/sandboxes/:id/exec`: execute Python or Node code.
 - `POST /api/sandboxes/:id/stream`: stream stdout/stderr and exit events over SSE.
 - `GET|PUT /api/sandboxes/:id/files`: list/read/write files under `/workspace`.
-- `GET /api/sandboxes/:id/metrics`: inspect CPU, memory, disk, and network counters.
-- `DELETE /api/sandboxes/:id`: stop a sandbox; requires worker bearer token.
+- `GET /api/sandboxes/:id/metrics`: inspect resource metrics.
+- `DELETE /api/sandboxes/:id`: stop a sandbox.
+- `GET /api/health`: deployment health check.
 
-## Build
+## Verify locally
 
 ```bash
 npm run typecheck
 npm run build
 ```
-
-OpenUI output is presentation, never executable backend code. Provider credentials stay server-side.
