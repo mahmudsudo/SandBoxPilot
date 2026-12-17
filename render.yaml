@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: sandboxpilot
+    runtime: node
+    plan: starter
+    branch: main
+    buildCommand: npm install && npm run typecheck && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    numInstances: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: OPENUI_MODEL
+        value: c1/anthropic/claude-sonnet-4
+      - key: MSB_BACKEND
+        value: remote
+      - key: ENABLE_SANDBOX_EXECUTION
+        value: "false"
+      - key: THESYS_API_KEY
+        sync: false
+      - key: MSB_API_KEY
+        sync: false
+      - key: SANDBOXPILOT_WORKER_TOKEN
+        sync: false
+      - key: MONID_API_KEY
+        sync: false
