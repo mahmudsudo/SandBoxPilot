@@ -14,7 +14,8 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ sandboxes: listSandboxes() });
 }
 export async function POST(request: NextRequest) {
-  if (process.env.ENABLE_SANDBOX_EXECUTION !== "true") return NextResponse.json({ error: "Sandbox execution is disabled. Enable it only on a dedicated supported worker." }, { status: 503 });
+  if (process.env.ENABLE_SANDBOX_EXECUTION !== "true") return NextResponse.json({ error: "Sandbox execution is disabled. Enable it after configuring Microsandbox Cloud." }, { status: 503 });
+  if (process.env.MSB_BACKEND === "cloud" && !process.env.MSB_API_KEY) return NextResponse.json({ error: "Microsandbox Cloud is selected but MSB_API_KEY is missing." }, { status: 503 });
   if (!isWorkspaceAuthorized(request)) return NextResponse.json({ error: "Unauthorized worker request." }, { status: 401 });
   try {
     if (listSandboxes().length >= 4) return NextResponse.json({ error: "This worker is at its four-sandbox limit. Stop an idle VM before creating another." }, { status: 429 });
