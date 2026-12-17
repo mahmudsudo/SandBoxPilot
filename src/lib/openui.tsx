@@ -1,17 +1,11 @@
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 
-const Stack = defineComponent({
-  name: "Stack",
-  description: "A vertical layout for related interface elements.",
-  props: z.object({ title: z.string().optional() }),
-  component: ({ props, children }) => <section className="space-y-3">{props.title && <h3 className="font-semibold">{props.title}</h3>}{children}</section>
-});
-const Panel = defineComponent({
-  name: "Panel",
-  description: "A bordered card with a title and optional description.",
-  props: z.object({ title: z.string(), description: z.string().optional() }),
-  component: ({ props, children }) => <section className="panel p-4"><h3 className="font-semibold">{props.title}</h3>{props.description && <p className="muted text-xs mt-1">{props.description}</p>}<div className="mt-3">{children}</div></section>
+const TextBlock = defineComponent({
+  name: "TextBlock",
+  description: "A short heading and explanatory paragraph.",
+  props: z.object({ title: z.string(), body: z.string() }),
+  component: ({ props }) => <div><h3 className="font-semibold">{props.title}</h3><p className="muted text-sm mt-1 leading-6">{props.body}</p></div>
 });
 const Metric = defineComponent({
   name: "Metric",
@@ -31,14 +25,37 @@ const Notice = defineComponent({
   props: z.object({ heading: z.string(), body: z.string(), tone: z.enum(["info","success","warning","danger"]) }),
   component: ({ props }) => <div className="panel p-3"><div className="font-semibold text-sm">{props.heading}</div><p className="muted text-sm mt-1">{props.body}</p></div>
 });
-export const library = createLibrary({ root: "Stack", components: [Stack, Panel, Metric, Terminal, Notice] });
+const Panel = defineComponent({
+  name: "Panel",
+  description: "A titled panel containing generated interface components.",
+  props: z.object({ title: z.string(), children: z.array(z.union([TextBlock.ref, Metric.ref, Terminal.ref, Notice.ref])) }),
+  component: ({ props, renderNode }) => <section className="panel p-4"><h3 className="font-semibold">{props.title}</h3><div className="mt-3 space-y-3">{renderNode(props.children)}</div></section>
+});
+const Stack = defineComponent({
+  name: "Stack",
+  description: "The root vertical layout containing panels, metrics, terminal output, notices, and text blocks.",
+  props: z.object({ children: z.array(z.union([Panel.ref, TextBlock.ref, Metric.ref, Terminal.ref, Notice.ref])) }),
+  component: ({ props, renderNode }) => <div className="space-y-3">{renderNode(props.children)}</div>
+});
+export const library = createLibrary({
+  root: "Stack",
+  components: [Stack, Panel, TextBlock, Metric, Terminal, Notice],
+  componentGroups: [
+    { name: "Layout", components: ["Stack", "Panel"] },
+    { name: "Execution", components: ["Terminal", "Metric", "Notice", "TextBlock"] }
+  ]
+});
 export const openUiSystemPrompt = library.prompt({
   preamble: [
     "You are SandboxPilot, an AI execution operator.",
     "Respond with compact task-specific interfaces, not walls of prose.",
+    "Always start with root = Stack([...]).",
     "Use only registered components and their declared properties.",
     "Never claim a task was executed unless a verified execution result is included in the conversation.",
     "Do not emit executable JavaScript, HTML, or arbitrary components.",
-    "When presenting a plan, label it as a plan. When presenting results, distinguish verified output from suggestions."
-  ].join(" ")
+    "When presenting a plan, label it as a plan. Distinguish verified output from suggestions."
+  ].join(" "),
+  examples: [
+    'root = Stack([Panel("Plan", [TextBlock("Step 1", "Inspect the input and identify its format."), Notice("Safety", "Execution happens in an isolated VM.", "info")]), Metric("Runtime", "Microsandbox", "Isolated execution")])'
+  ]
 });
