@@ -1,11 +1,13 @@
 import OpenAI from "openai";
 import { NextRequest } from "next/server";
 import { openUiSystemPrompt } from "@/lib/openui";
+import { isWorkspaceAuthorized } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
+  if (!isWorkspaceAuthorized(request)) return new Response("Unauthorized", { status: 401 });
   let body: unknown;
   try { body = await request.json(); } catch { return new Response("Invalid JSON", { status: 400 }); }
   const prompt = (body as { prompt?: unknown })?.prompt;
