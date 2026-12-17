@@ -37,7 +37,7 @@ Use a paid Render instance: free web services spin down when idle. The applicati
 
 - Sandbox execution is disabled by default. Enable it only after configuring Microsandbox Cloud.
 - OpenUI output is presentation, never executable backend code.
-- Monid paid runs require an explicit approval step and the server rechecks the inspected price before invocation.
+- Monid paid runs require an explicit approval step. The server re-inspects pricing immediately before invocation and rejects changes to the pricing model, amount, flat fee, or currency. Asynchronous runs are polled through Monid's run-status API.
 - This is a single-workspace buildathon deployment, not a multi-tenant production control plane. Before public multi-user use, add user identity, per-user sandbox ownership, durable session metadata, quotas, concurrency limits, default-deny egress policy, rate limits, output retention, and audit logs.
 - Never commit `.env.local`, API keys, or worker tokens.
 
