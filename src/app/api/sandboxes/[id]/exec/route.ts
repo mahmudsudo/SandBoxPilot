@@ -14,7 +14,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   try {
     const { language, code } = schema.parse(await request.json());
     const command = language === "python" ? "python3" : "node";
-    const output = await entry.sandbox.execWith(command, (exec) => exec.args(["-c", code]).timeout(30_000));
+    const output = await entry.sandbox.execWith(command, (exec) => exec.args(["-c", code]).timeoutMilliseconds(30_000));
     const stdout = output.stdout().slice(0, 32_000);
     const stderr = output.stderr().slice(0, 32_000);
     return NextResponse.json({ success: output.success, exitCode: output.code, stdout, stderr, durationMs: Date.now() - entry.createdAt });
