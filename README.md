@@ -27,9 +27,9 @@ The Blueprint creates a paid, always-on Node web service. Add these secrets when
 - `MSB_API_KEY`: Microsandbox Cloud API key, required for remote VM execution.
 - `MONID_API_KEY`: optional; required only for Monid discovery and tool calls.
 
-The Blueprint sets `MSB_BACKEND=remote` and leaves `ENABLE_SANDBOX_EXECUTION=false` as a safe default. After adding a valid Microsandbox Cloud key, set `ENABLE_SANDBOX_EXECUTION=true` in the Render service environment and redeploy. Keep the worker token private; enter it in the dashboard when using the app.
+The Blueprint selects `MSB_BACKEND=cloud`, sets `MSB_API_URL=https://api.microsandbox.dev`, generates a strong worker token, and leaves `ENABLE_SANDBOX_EXECUTION=false` as a safe default. After adding a valid Microsandbox Cloud key and a Thesys key, set `ENABLE_SANDBOX_EXECUTION=true` in the Render service environment and redeploy. Keep the worker token private; enter it in the dashboard when using the app.
 
-Microsandbox's local Linux runtime requires KVM. Render documents Docker and long-running web services, but does not document KVM device passthrough. This deployment therefore uses Microsandbox Cloud's remote backend rather than attempting to launch local microVMs inside Render. The SDK uses the same sandbox API with `MSB_BACKEND=remote` and `MSB_API_KEY`.
+Microsandbox's local Linux runtime requires KVM. Render documents Docker and long-running web services, but does not document KVM device passthrough. This deployment therefore uses Microsandbox Cloud's cloud backend rather than attempting to launch local microVMs inside Render. The SDK uses the same sandbox API with `MSB_BACKEND=cloud` and `MSB_API_KEY`.
 
 Use a paid Render instance: free web services spin down when idle. The application keeps active sandbox handles in process memory, so use one Render instance (no horizontal scaling) for this buildathon deployment. A process restart loses the app's in-memory session index; stop or recreate sessions after a restart.
 
