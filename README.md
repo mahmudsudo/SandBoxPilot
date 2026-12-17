@@ -25,7 +25,7 @@ The Blueprint creates a paid, always-on Node web service. Add these secrets when
 - `SANDBOXPILOT_WORKER_TOKEN`: generate a long random secret (for example, `openssl rand -hex 32`).
 - `THESYS_API_KEY`: required for OpenUI generation.
 - `MSB_API_KEY`: Microsandbox Cloud API key, required for remote VM execution.
-- `MONID_API_KEY`: optional; required only for Monid discovery and tool calls.
+- `MONID_API_KEY`: optional; required only for Monid discovery and tool calls. `MONID_API_BASE_URL` defaults to `https://api.monid.ai/v1`.
 
 The Blueprint selects `MSB_BACKEND=cloud`, sets `MSB_API_URL=https://api.microsandbox.dev`, generates a strong worker token, and leaves `ENABLE_SANDBOX_EXECUTION=false` as a safe default. After adding a valid Microsandbox Cloud key and a Thesys key, set `ENABLE_SANDBOX_EXECUTION=true` in the Render service environment and redeploy. Keep the worker token private; enter it in the dashboard when using the app.
 
