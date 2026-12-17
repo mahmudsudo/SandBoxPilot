@@ -14,7 +14,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Configure `THESYS_API_KEY` for generated interfaces and `MONID_API_KEY` for Monid. The dashboard's worker token is sent only to same-origin API routes; keep all provider credentials server-side.
+Configure `THESYS_API_KEY` for generated interfaces and `MONID_API_KEY` for Monid. To create local VMs on a KVM-enabled Linux host, set `ENABLE_SANDBOX_EXECUTION=true` in `.env.local` and keep `MSB_BACKEND=local`. The dashboard's worker token is sent only to same-origin API routes; keep all provider credentials server-side.
 
 ## Deploy on Render
 
@@ -22,7 +22,7 @@ The repository includes a Render Blueprint (`render.yaml`). In Render, choose **
 
 The Blueprint creates a paid, always-on Node web service. Add these secrets when Render prompts for them:
 
-- `SANDBOXPILOT_WORKER_TOKEN`: generate a long random secret (for example, `openssl rand -hex 32`).
+- `SANDBOXPILOT_WORKER_TOKEN`: generated automatically by the Blueprint; copy its value from the Render service's environment settings when entering the dashboard.
 - `THESYS_API_KEY`: required for OpenUI generation.
 - `MSB_API_KEY`: Microsandbox Cloud API key, required for remote VM execution.
 - `MONID_API_KEY`: optional; required only for Monid discovery and tool calls. `MONID_API_BASE_URL` defaults to `https://api.monid.ai/v1`.
