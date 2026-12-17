@@ -16,7 +16,7 @@ export default function Home() {
   const [input,setInput]=useState("{}"); const [monidResult,setMonidResult]=useState<any>(null); const [monidBusy,setMonidBusy]=useState(false);
   async function generate(){
     setStreaming(true);setResponse("");
-    try{const res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});if(!res.ok||!res.body)throw new Error(await res.text());const reader=res.body.getReader();const decoder=new TextDecoder();while(true){const {value,done}=await reader.read();if(done)break;setResponse(v=>v+decoder.decode(value,{stream:true}));}}
+    try{const res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${workerToken}`},body:JSON.stringify({prompt})});if(!res.ok||!res.body)throw new Error(await res.text());const reader=res.body.getReader();const decoder=new TextDecoder();while(true){const {value,done}=await reader.read();if(done)break;setResponse(v=>v+decoder.decode(value,{stream:true}));}}
     catch(e){setResponse(`Generation unavailable: ${e instanceof Error?e.message:"unknown error"}`);}finally{setStreaming(false);}
   }
   async function createSandbox(){
@@ -37,7 +37,7 @@ export default function Home() {
     catch(e){setExecResult({error:e instanceof Error?e.message:"Stop failed"});}finally{setBusy(false);}
   }
   async function monid(operation:string,extra:Record<string,unknown>){
-    const res=await fetch("/api/monid",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({operation,...extra})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Monid request failed");return data.result;
+    const res=await fetch("/api/monid",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${workerToken}`},body:JSON.stringify({operation,...extra})});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Monid request failed");return data.result;
   }
   async function discover(){
     setMonidBusy(true);setMonidResult(null);setSelected(null);
@@ -55,7 +55,20 @@ export default function Home() {
     catch{setMonidResult({error:"Input must be a JSON object."});return;}
     if(!window.confirm("Run this Monid endpoint? It may incur usage charges."))return;
     setMonidBusy(true);setMonidResult(null);
-    try{const data=await monid("run",{provider:selected.provider,endpoint:selected.endpoint,input:parsed});setMonidResult(data);}
+    try{
+      const data=await monid("run",{provider:selected.provider,endpoint:selected.endpoint,input:parsed});
+      setMonidResult(data);
+      if(data.status==="RUNNING" && data.runId){
+        for(let attempt=0;attempt<24;attempt++){
+          await new Promise(resolve=>setTimeout(resolve,5000));
+          const poll=await fetch(`/api/monid/runs/${encodeURIComponent(data.runId)}`,{headers:{"Authorization":`Bearer ${workerToken}`}});
+          const payload=await poll.json();
+          if(!poll.ok||!payload.ok)throw new Error(payload.error||"Unable to poll Monid run.");
+          setMonidResult(payload.result);
+          if(payload.result.status==="COMPLETED"||payload.result.status==="FAILED")break;
+        }
+      }
+    }
     catch(e){setMonidResult({error:e instanceof Error?e.message:"Execution failed"});}finally{setMonidBusy(false);}
   }
   return <main className="shell min-h-screen">
