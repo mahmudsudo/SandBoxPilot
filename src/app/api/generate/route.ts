@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: process.env.OPENUI_MODEL || "c1/anthropic/claude-sonnet-4",
+      model: process.env.OPENUI_MODEL || "openai/gpt-6.2-sol",
       messages: [{ role: "system", content: openUiSystemPrompt }, { role: "user", content: prompt }],
       stream: true
     }),
