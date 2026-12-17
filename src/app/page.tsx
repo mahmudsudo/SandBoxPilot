@@ -27,9 +27,32 @@ export default function Home() {
   }
   async function execute(){
     if(!sandbox){setExecResult({error:"Create a sandbox before executing code."});return;}
-    setBusy(true);setExecResult(null);
-    try{const res=await fetch(`/api/sandboxes/${sandbox.id}/exec`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${workerToken}`},body:JSON.stringify({language,code})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Execution failed.");setExecResult(data);}
-    catch(e){setExecResult({error:e instanceof Error?e.message:"Execution failed"});}finally{setBusy(false);}
+    setBusy(true);setExecResult({stdout:"",stderr:""});
+    let stdout="",stderr="",exitCode:number|undefined;
+    try{
+      const res=await fetch(`/api/sandboxes/${sandbox.id}/stream`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${workerToken}`},body:JSON.stringify({language,code})});
+      if(!res.ok||!res.body)throw new Error(await res.text()||"Could not start execution stream.");
+      const reader=res.body.getReader(),decoder=new TextDecoder();let buffer="";
+      while(true){
+        const {value,done}=await reader.read();if(done)break;
+        buffer+=decoder.decode(value,{stream:true});
+        let boundary=buffer.indexOf("\\n\\n");
+        while(boundary>=0){
+          const frame=buffer.slice(0,boundary);buffer=buffer.slice(boundary+2);
+          const line=frame.split("\\n").find(item=>item.startsWith("data: "));
+          if(line){
+            const event=JSON.parse(line.slice(6));
+            if(event.kind==="stdout"){stdout+=event.data;setExecResult({stdout,stderr});}
+            else if(event.kind==="stderr"){stderr+=event.data;setExecResult({stdout,stderr});}
+            else if(event.kind==="exited"){exitCode=event.code;setExecResult({success:exitCode===0,exitCode,stdout,stderr});}
+            else if(event.kind==="error")throw new Error(event.message||"Stream failed.");
+          }
+          boundary=buffer.indexOf("\\n\\n");
+        }
+      }
+      if(exitCode===undefined)setExecResult({error:"Execution stream ended without an exit event.",stdout,stderr});
+    }catch(e){setExecResult({error:e instanceof Error?e.message:"Execution failed",stdout,stderr});}
+    finally{setBusy(false);}
   }
   async function stopSandbox(){
     if(!sandbox)return;setBusy(true);
