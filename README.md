@@ -37,6 +37,9 @@ Enter the worker token in the dashboard to generate OpenUI responses, discover/i
 - `POST /api/monid`: discover, inspect, and run Monid endpoints. Paid runs require explicit UI confirmation; asynchronous runs can be polled via `GET /api/monid/runs/:runId`.
 - `GET|POST /api/sandboxes`: list/create worker-local sandboxes; requires worker bearer token.
 - `POST /api/sandboxes/:id/exec`: run Python or Node with a 30-second timeout; requires worker bearer token.
+- `POST /api/sandboxes/:id/stream`: stream stdout/stderr and exit events over SSE.
+- `GET|PUT /api/sandboxes/:id/files`: list/read/write files under `/workspace`.
+- `GET /api/sandboxes/:id/metrics`: inspect CPU, memory, disk, and network counters.
 - `DELETE /api/sandboxes/:id`: stop a sandbox; requires worker bearer token.
 
 ## Build
