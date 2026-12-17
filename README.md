@@ -27,14 +27,14 @@ ENABLE_SANDBOX_EXECUTION=true
 SANDBOXPILOT_WORKER_TOKEN=<long-random-secret>
 ```
 
-Enter the worker token in the dashboard to create, execute in, and stop a sandbox. The token is held in page memory and sent only to same-origin API routes. Rotate it if exposed.
+Enter the worker token in the dashboard to generate OpenUI responses, discover/inspect/run Monid endpoints, and create, execute in, and stop sandboxes. The token is held in page memory and sent only to same-origin API routes. Server routes validate it with a constant-time comparison. Rotate it if exposed.
 
 **Important:** this starter is a single-workspace buildathon deployment. Before public multi-user deployment, add user identity, per-user sandbox ownership, durable session metadata, quotas, concurrency limits, default-deny network egress, rate limits, output retention, and audit logs. Process-local sessions disappear on worker restart.
 
 ## API
 
-- `POST /api/generate`: streams OpenUI Lang through the Thesys Gateway.
-- `POST /api/monid`: discover, inspect, and run Monid endpoints. Paid runs require explicit UI confirmation.
+- `POST /api/generate`: streams OpenUI Lang through the Thesys Gateway; workspace token required.
+- `POST /api/monid`: discover, inspect, and run Monid endpoints. Paid runs require explicit UI confirmation; asynchronous runs can be polled via `GET /api/monid/runs/:runId`.
 - `GET|POST /api/sandboxes`: list/create worker-local sandboxes; requires worker bearer token.
 - `POST /api/sandboxes/:id/exec`: run Python or Node with a 30-second timeout; requires worker bearer token.
 - `DELETE /api/sandboxes/:id`: stop a sandbox; requires worker bearer token.
