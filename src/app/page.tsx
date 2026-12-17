@@ -102,7 +102,7 @@ export default function Home() {
     if(!window.confirm("Run this Monid endpoint? It may incur usage charges."))return;
     setMonidBusy(true);setMonidResult(null);
     try{
-      const data=await monid("run",{provider:selected.provider,endpoint:selected.endpoint,input:parsed});
+      const data=await monid("run",{provider:selected.provider,endpoint:selected.endpoint,input:parsed,approved:true,expectedPrice:selected.price?.amount});
       setMonidResult(data);
       if(data.status==="RUNNING" && data.runId){
         for(let attempt=0;attempt<24;attempt++){
