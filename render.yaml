@@ -26,5 +26,7 @@ services:
         sync: false
       - key: SANDBOXPILOT_WORKER_TOKEN
         generateValue: true
+      - key: MONID_API_BASE_URL
+        value: https://api.monid.ai/v1
       - key: MONID_API_KEY
         sync: false
