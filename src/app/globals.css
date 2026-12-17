@@ -1,0 +1,11 @@
+@import "tailwindcss";
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #090b10; color: #edf1f7; font-family: Arial, Helvetica, sans-serif; }
+button, textarea, input { font: inherit; }
+button { cursor: pointer; }
+.shell { min-height: 100vh; background: radial-gradient(ellipse at 65% -15%, rgba(50,100,90,.18), transparent 45%), #090b10; }
+.panel { background: rgba(17,22,30,.9); border: 1px solid #252d38; border-radius: 14px; }
+.muted { color: #8d9aaa; }
+.green { color: #8be0b2; }
+.grid-bg { background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 28px 28px; }
