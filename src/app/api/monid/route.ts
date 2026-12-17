@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { monidRequest } from "@/lib/monid";
+import { isWorkspaceAuthorized } from "@/lib/auth";
 
 export const runtime = "nodejs";
 const schema = z.discriminatedUnion("operation", [
@@ -9,6 +10,7 @@ const schema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("run"), provider: z.string().min(1).max(120), endpoint: z.string().min(1).max(160), input: z.record(z.string(), z.unknown()) })
 ]);
 export async function POST(request: NextRequest) {
+  if (!isWorkspaceAuthorized(request)) return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   try {
     const body = schema.parse(await request.json());
     const result = body.operation === "discover"
