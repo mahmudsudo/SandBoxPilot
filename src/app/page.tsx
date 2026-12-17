@@ -102,9 +102,9 @@ export default function Home() {
     if(!window.confirm("Run this Monid endpoint? It may incur usage charges."))return;
     setMonidBusy(true);setMonidResult(null);
     try{
-      const data=await monid("run",{provider:selected.provider,endpoint:selected.endpoint,input:parsed,approved:true,expectedPrice:selected.price?.amount});
+      const data=await monid("run",{provider:selected.provider,endpoint:selected.endpoint,input:parsed,approved:true,expectedPrice:selected.price});
       setMonidResult(data);
-      if(data.status==="RUNNING" && data.runId){
+      if(data.runId && data.status!=="COMPLETED" && data.status!=="FAILED"){
         for(let attempt=0;attempt<24;attempt++){
           await new Promise(resolve=>setTimeout(resolve,5000));
           const poll=await fetch(`/api/monid/runs/${encodeURIComponent(data.runId)}`,{headers:{"Authorization":`Bearer ${workerToken}`}});
