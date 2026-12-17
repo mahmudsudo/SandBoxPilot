@@ -2,9 +2,14 @@ import { timingSafeEqual } from "node:crypto";
 
 export function isWorkspaceAuthorized(request: Request): boolean {
   const expected = process.env.SANDBOXPILOT_WORKER_TOKEN;
-  const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  const authorization = request.headers.get("authorization");
+  const match = authorization?.match(/^Bearer ([^\s]+)$/i);
+  const provided = match?.[1];
+
   if (!expected || !provided) return false;
-  const a = Buffer.from(expected);
-  const b = Buffer.from(provided);
-  return a.length === b.length && timingSafeEqual(a, b);
+
+  const expectedBytes = Buffer.from(expected);
+  const providedBytes = Buffer.from(provided);
+  return expectedBytes.length === providedBytes.length &&
+    timingSafeEqual(expectedBytes, providedBytes);
 }
