@@ -15,7 +15,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   try {
     const { language, code } = schema.parse(await request.json());
     const command = language === "python" ? "python3" : "node";
-    const handle = await entry.sandbox.execStreamWith(command, (exec) => exec.args(["-c", code]).timeout(30_000));
+    const handle = await entry.sandbox.execStreamWith(command, (exec) => exec.args(["-c", code]).timeoutMilliseconds(30_000));
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
