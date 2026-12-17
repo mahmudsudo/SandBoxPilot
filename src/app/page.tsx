@@ -36,10 +36,10 @@ export default function Home() {
       while(true){
         const {value,done}=await reader.read();if(done)break;
         buffer+=decoder.decode(value,{stream:true});
-        let boundary=buffer.indexOf("\\n\\n");
+        let boundary=buffer.indexOf("\n\n");
         while(boundary>=0){
           const frame=buffer.slice(0,boundary);buffer=buffer.slice(boundary+2);
-          const line=frame.split("\\n").find(item=>item.startsWith("data: "));
+          const line=frame.split("\n").find(item=>item.startsWith("data: "));
           if(line){
             const event=JSON.parse(line.slice(6));
             if(event.kind==="stdout"){stdout+=event.data;setExecResult({stdout,stderr});}
@@ -47,7 +47,7 @@ export default function Home() {
             else if(event.kind==="exited"){exitCode=event.code;setExecResult({success:exitCode===0,exitCode,stdout,stderr});}
             else if(event.kind==="error")throw new Error(event.message||"Stream failed.");
           }
-          boundary=buffer.indexOf("\\n\\n");
+          boundary=buffer.indexOf("\n\n");
         }
       }
       if(exitCode===undefined)setExecResult({error:"Execution stream ended without an exit event.",stdout,stderr});
