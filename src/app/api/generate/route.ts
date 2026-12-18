@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { openUiSystemPrompt } from "@/lib/openui";
+import { openUiSystemPrompt } from "@/lib/openui-prompt";
 import { isWorkspaceAuthorized } from "@/lib/auth";
 
 export const runtime = "nodejs";
