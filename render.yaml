@@ -2,7 +2,7 @@ services:
   - type: web
     name: sandboxpilot
     runtime: node
-    plan: starter
+    plan: free
     branch: main
     buildCommand: npm install --include=optional --no-audit --no-fund && npm run typecheck && npm run build
     startCommand: npm start
