@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "openui:spec": "npx --yes @openuidev/cli@latest generate src/lib/openui.tsx --spec --out src/lib/openui.spec.json",
     "predev": "npm run openui:spec",
-    "prebuild": "npm run openui:spec"
+    "prebuild": "npm run openui:spec",
+    "pretypecheck": "npm run openui:spec"
   },
   "dependencies": {
     "@openuidev/react-lang": "^1.3.0",
