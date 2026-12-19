@@ -1,11 +1,28 @@
 import { NextRequest } from "next/server";
-import { openUiSystemPrompt } from "@/lib/openui-prompt";
+import { generateSystemPrompt } from "@openuidev/lang-core";
+import librarySpec from "@/lib/openui.spec.json";
 import { isWorkspaceAuthorized } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 type StreamChunk = { choices?: Array<{ delta?: { content?: unknown } }> };
+
+const openUiSystemPrompt = generateSystemPrompt({
+  cloud: true,
+  library: librarySpec,
+  promptOptions: {
+    preamble: [
+      "You are SandboxPilot, an AI execution operator.",
+      "Respond with compact task-specific interfaces, not walls of prose.",
+      "Always start with root = Stack([...]).",
+      "Use only registered components and their declared properties.",
+      "Never claim a task was executed unless a verified execution result is included in the conversation.",
+      "Do not emit executable JavaScript, HTML, or arbitrary components.",
+      "When presenting a plan, label it as a plan. Distinguish verified output from suggestions."
+    ].join(" ")
+  }
+});
 
 export async function POST(request: NextRequest) {
   if (!isWorkspaceAuthorized(request)) return new Response("Unauthorized", { status: 401 });
